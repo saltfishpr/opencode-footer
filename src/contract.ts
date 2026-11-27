@@ -1,5 +1,5 @@
-import { Schema } from "effect"
-import { Ipc } from "@opencode/plugin/gui"
+import { Schema } from "effect";
+import { Ipc } from "@opencode/plugin/gui";
 
 /**
  * Values a window cannot read on its own. The desktop app exposes no home directory to windows, and Node
@@ -10,4 +10,4 @@ export const Home = Ipc.define({
   methods: {
     read: { output: Schema.String },
   },
-})
+});
