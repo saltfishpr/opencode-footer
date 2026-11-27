@@ -1,8 +1,8 @@
-import { createKeyed, Plugin, SettingsPage, Slot, Store, Style } from "@opencode/plugin/gui"
-import { Schema } from "effect"
-import { createSignal, Show } from "solid-js"
-import { Home } from "./contract"
-import { main } from "./main"
+import { createKeyed, Plugin, SettingsPage, Slot, Store, Style } from "@opencode/plugin/gui";
+import { Schema } from "effect";
+import { createSignal, Show } from "solid-js";
+import { Home } from "./contract";
+import { main } from "./main";
 
 const Display = Schema.Struct({
   server: Schema.Boolean,
@@ -10,10 +10,10 @@ const Display = Schema.Struct({
   branch: Schema.Boolean,
   fontSize: Schema.Number,
   height: Schema.Number,
-})
+});
 
-const FONT_SIZES = [10, 11, 12, 13]
-const HEIGHTS = [24, 28, 32, 36]
+const FONT_SIZES = [10, 11, 12, 13];
+const HEIGHTS = [24, 28, 32, 36];
 
 const STYLE = `
   .opencode-footer {
@@ -90,10 +90,10 @@ const STYLE = `
     line-height: 16px;
     color: var(--v2-text-text-faint);
   }
-`
+`;
 
 function abbreviate(path: string, home: string) {
-  return home && (path === home || path.startsWith(`${home}/`)) ? `~${path.slice(home.length)}` : path
+  return home && (path === home || path.startsWith(`${home}/`)) ? `~${path.slice(home.length)}` : path;
 }
 
 export default Plugin.define({
@@ -143,45 +143,53 @@ export default Plugin.define({
     },
   },
   setup(ctx) {
-    const [home, setHome] = createSignal("")
-    const display = ctx.stores.display
+    const [home, setHome] = createSignal("");
+    const display = ctx.stores.display;
 
-    void ctx.main(Home).read().then(setHome, () => {})
+    void ctx
+      .main(Home)
+      .read()
+      .then(
+        (value) => {
+          if (!ctx.signal.aborted) setHome(value);
+        },
+        () => {},
+      );
 
     // The app syncs the routed location's VCS data on its own; this covers a session whose location has not
     // loaded yet, and a window that mounts after the app has already switched branches.
     createKeyed(
       () => {
-        const session = ctx.sessions.current()
-        return session ? { data: session.server.data, directory: session.directory } : undefined
+        const session = ctx.sessions.current();
+        return session ? { data: session.server.data, directory: session.directory } : undefined;
       },
       (key) => void key.data.location.vcs.sync({ directory: key.directory }).catch(() => {}),
       { equals: (previous, next) => previous.data === next.data && previous.directory === next.directory },
-    )
+    );
 
-    const session = () => ctx.sessions.current()
-    const server = () => session()?.server
+    const session = () => ctx.sessions.current();
+    const server = () => session()?.server;
     const directory = () => {
-      const current = session()
-      return current ? abbreviate(current.directory, home()) : undefined
-    }
+      const current = session();
+      return current ? abbreviate(current.directory, home()) : undefined;
+    };
     const branch = () => {
-      const current = session()
+      const current = session();
       return current
         ? current.server.data.location.vcs.info({ directory: current.directory })?.branch.current
-        : undefined
-    }
+        : undefined;
+    };
     const footerStyle = () => ({
       height: `${display.value.height}px`,
       "font-size": `${display.value.fontSize}px`,
-    })
+    });
 
-    ctx.add(Style, STYLE)
+    ctx.add(Style, STYLE);
     ctx.add(SettingsPage, {
       id: "opencode-footer",
       icon: "layout-bottom",
       get title() {
-        return ctx.t("settings.title")
+        return ctx.t("settings.title");
       },
       get entries() {
         return [
@@ -190,10 +198,10 @@ export default Plugin.define({
           { id: "branch", title: ctx.t("settings.branch"), description: ctx.t("settings.branch.description") },
           { id: "font-size", title: ctx.t("settings.fontSize"), description: ctx.t("settings.fontSize.description") },
           { id: "height", title: ctx.t("settings.height"), description: ctx.t("settings.height.description") },
-        ]
+        ];
       },
       render: () => <FooterSettings />,
-    })
+    });
     ctx.add(Slot, {
       at: "window.bottom",
       // Home and a new session already show the project, branch, and directory beside the composer.
@@ -211,13 +219,13 @@ export default Plugin.define({
           </Show>
         </Show>
       ),
-    })
+    });
 
     function FooterContent(props: {
-      connected: boolean
-      name: string
-      path: string | undefined
-      branch: string | undefined
+      connected: boolean;
+      name: string;
+      path: string | undefined;
+      branch: string | undefined;
     }) {
       return (
         <>
@@ -257,11 +265,11 @@ export default Plugin.define({
             </Show>
           </Show>
         </>
-      )
+      );
     }
 
     function FooterPreview() {
-      const empty = () => !display.value.server && !display.value.path && !display.value.branch
+      const empty = () => !display.value.server && !display.value.path && !display.value.branch;
 
       return (
         <div class="opencode-footer-preview">
@@ -277,11 +285,11 @@ export default Plugin.define({
             </Show>
           </div>
         </div>
-      )
+      );
     }
 
     function FooterSettings() {
-      const ui = ctx.ui
+      const ui = ctx.ui;
       return (
         <ui.SettingsLayout title={ctx.t("settings.title")} description={ctx.t("settings.description")}>
           <FooterPreview />
@@ -297,7 +305,7 @@ export default Plugin.define({
                 checked={display.value.server}
                 onChange={(checked) =>
                   display.update((draft) => {
-                    draft.server = checked
+                    draft.server = checked;
                   })
                 }
               />
@@ -309,7 +317,7 @@ export default Plugin.define({
                 checked={display.value.path}
                 onChange={(checked) =>
                   display.update((draft) => {
-                    draft.path = checked
+                    draft.path = checked;
                   })
                 }
               />
@@ -325,7 +333,7 @@ export default Plugin.define({
                 checked={display.value.branch}
                 onChange={(checked) =>
                   display.update((draft) => {
-                    draft.branch = checked
+                    draft.branch = checked;
                   })
                 }
               />
@@ -344,12 +352,16 @@ export default Plugin.define({
                 placeholder={`${display.value.fontSize} px`}
                 onChange={(value) =>
                   display.update((draft) => {
-                    draft.fontSize = Number(value)
+                    draft.fontSize = Number(value);
                   })
                 }
               />
             </ui.SettingsRow>
-            <ui.SettingsRow id="height" title={ctx.t("settings.height")} description={ctx.t("settings.height.description")}>
+            <ui.SettingsRow
+              id="height"
+              title={ctx.t("settings.height")}
+              description={ctx.t("settings.height.description")}
+            >
               <ui.Select
                 label={ctx.t("settings.height")}
                 options={HEIGHTS.map((height) => ({ value: String(height), label: `${height} px` }))}
@@ -357,15 +369,15 @@ export default Plugin.define({
                 placeholder={`${display.value.height} px`}
                 onChange={(value) =>
                   display.update((draft) => {
-                    draft.height = Number(value)
+                    draft.height = Number(value);
                   })
                 }
               />
             </ui.SettingsRow>
           </ui.SettingsSection>
         </ui.SettingsLayout>
-      )
+      );
     }
   },
   main,
-})
+});
